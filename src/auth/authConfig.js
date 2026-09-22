@@ -11,5 +11,9 @@ export const msalConfig = {
 };
 
 export const loginRequest = {
-    scopes: ["User.Read"]
+    scopes: ["openid", "profile", "email"]
+};
+
+export const apiRequest = {
+    scopes: ["api://978232ea-0c51-4b2e-a1ab-72892a6a693d/access_mesatech"]
 };

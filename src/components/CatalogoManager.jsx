@@ -1,0 +1,181 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import { useMsal } from '@azure/msal-react';
+import { createApiClient } from '../services/api';
+
+const emptyForm = { nombre: "" };
+
+const CatalogoSection = ({ title, resourcePath, api }) => {
+    const [items, setItems] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [formData, setFormData] = useState(emptyForm);
+    const [editingId, setEditingId] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+
+    const load = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const res = await api.get(resourcePath);
+            setItems(res.data);
+        } catch (err) {
+            console.error(`Error al cargar ${resourcePath}:`, err);
+            setError("No se pudo cargar la lista.");
+        } finally {
+            setLoading(false);
+        }
+    }, [api, resourcePath]);
+
+    useEffect(() => {
+        load();
+    }, [load]);
+
+    const handleChange = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const startEdit = (item) => {
+        setEditingId(item.id);
+        setFormData({ nombre: item.nombre });
+    };
+
+    const cancelEdit = () => {
+        setEditingId(null);
+        setFormData(emptyForm);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setSubmitting(true);
+        setError(null);
+        try {
+            if (editingId) {
+                await api.put(`${resourcePath}/${editingId}`, formData);
+            } else {
+                await api.post(resourcePath, formData);
+            }
+            setFormData(emptyForm);
+            setEditingId(null);
+            await load();
+        } catch (err) {
+            console.error(`Error al guardar en ${resourcePath}:`, err);
+            setError("No se pudo guardar. Verifica los datos e intenta nuevamente.");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (!window.confirm("¿Eliminar este elemento? Esta acción no se puede deshacer.")) return;
+        setError(null);
+        try {
+            await api.delete(`${resourcePath}/${id}`);
+            await load();
+        } catch (err) {
+            console.error(`Error al eliminar en ${resourcePath}:`, err);
+            setError("No se pudo eliminar el elemento.");
+        }
+    };
+
+    return (
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+            <div className="border-b border-slate-100 px-8 py-5">
+                <h2 className="text-xl font-bold text-slate-800">{title}</h2>
+            </div>
+
+            {error && (
+                <div className="px-8 py-3 bg-red-50 border-b border-red-100 text-red-700 text-sm font-medium">
+                    {error}
+                </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="p-8 border-b border-slate-100 bg-slate-50/50 flex gap-4 items-end">
+                <div className="flex-1">
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">Nombre</label>
+                    <input
+                        type="text"
+                        name="nombre"
+                        value={formData.nombre}
+                        onChange={handleChange}
+                        required
+                        className="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                        placeholder="Ej. Hardware"
+                    />
+                </div>
+                <button
+                    type="submit"
+                    disabled={submitting}
+                    className="bg-[#e24a27] hover:bg-[#c93e1f] disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-3 rounded-lg text-sm font-semibold shadow-md transition-colors"
+                >
+                    {submitting ? "Guardando..." : editingId ? "Actualizar" : "Agregar"}
+                </button>
+                {editingId && (
+                    <button
+                        type="button"
+                        onClick={cancelEdit}
+                        className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-3 rounded-lg text-sm font-semibold transition-colors"
+                    >
+                        Cancelar
+                    </button>
+                )}
+            </form>
+
+            <div className="p-4">
+                {loading ? (
+                    <div className="py-8 text-center text-sm text-slate-400">Cargando...</div>
+                ) : items.length === 0 ? (
+                    <div className="py-8 text-center text-sm text-slate-400">Sin elementos registrados.</div>
+                ) : (
+                    <table className="min-w-full text-left text-sm text-slate-600">
+                        <thead className="text-slate-400 text-[11px] uppercase tracking-wider font-bold">
+                            <tr>
+                                <th className="px-4 py-3 border-b border-slate-100">ID</th>
+                                <th className="px-4 py-3 border-b border-slate-100">Nombre</th>
+                                <th className="px-4 py-3 border-b border-slate-100">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-50">
+                            {items.map(item => (
+                                <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
+                                    <td className="px-4 py-3 font-mono text-xs text-slate-500">{item.id}</td>
+                                    <td className="px-4 py-3 font-semibold text-slate-800">{item.nombre}</td>
+                                    <td className="px-4 py-3 flex gap-2">
+                                        <button
+                                            onClick={() => startEdit(item)}
+                                            className="text-blue-600 hover:text-blue-800 font-semibold text-xs bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-md transition-colors"
+                                        >
+                                            Editar
+                                        </button>
+                                        <button
+                                            onClick={() => handleDelete(item.id)}
+                                            className="text-red-600 hover:text-red-800 font-semibold text-xs bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-md transition-colors"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export const CatalogoManager = () => {
+    const { instance, accounts } = useMsal();
+    const account = accounts[0];
+    const roles = account?.idTokenClaims?.roles || [];
+
+    if (!roles.includes('ADMINISTRADOR')) return null;
+
+    const api = createApiClient(instance, account);
+
+    return (
+        <div className="space-y-8">
+            <CatalogoSection title="Categorías" resourcePath="/v1/catalogo/categorias" api={api} />
+            <CatalogoSection title="Prioridades" resourcePath="/v1/catalogo/prioridades" api={api} />
+        </div>
+    );
+};

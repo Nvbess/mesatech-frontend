@@ -54,6 +54,11 @@ export const ClaimsViewer = () => {
                     </tbody>
                 </table>
             </div>
+
+            <h3 className="text-sm font-bold text-gray-800 mt-6 mb-2">JSON completo del idTokenClaims</h3>
+            <pre className="bg-slate-900 text-emerald-300 text-xs p-4 rounded-lg overflow-x-auto">
+                {JSON.stringify(claims, null, 2)}
+            </pre>
         </div>
     );
 };

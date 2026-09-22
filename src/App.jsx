@@ -1,12 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AuthenticatedTemplate, UnauthenticatedTemplate, useMsal } from '@azure/msal-react';
 import { loginRequest } from './auth/authConfig';
 import { Navbar } from './components/Navbar';
 import { ClaimsViewer } from './components/ClaimsViewer';
 import { TicketsManager } from './components/TicketsManager';
+import { CatalogoManager } from './components/CatalogoManager';
 
 function App() {
-    const { instance } = useMsal();
+    const { instance, accounts } = useMsal();
+    const roles = accounts[0]?.idTokenClaims?.roles || [];
+    const isAdmin = roles.includes('ADMINISTRADOR');
+    const [activeTab, setActiveTab] = useState('tickets');
 
     const handleLogin = () => {
         instance.loginRedirect(loginRequest).catch(e => console.error(e));
@@ -26,14 +30,37 @@ function App() {
                             </p>
                         </div>
                     </header>
-                    
-                    {/* Componente Principal de Tickets */}
-                    <TicketsManager />
 
-                    {/* Descomentar para la presentación del token JWT */}
-                    {/* <div className="mt-8">
+                    <div className="mb-6 flex gap-2 border-b border-slate-200">
+                        <button
+                            onClick={() => setActiveTab('tickets')}
+                            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${activeTab === 'tickets' ? 'border-[#e24a27] text-[#e24a27]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                        >
+                            Solicitudes
+                        </button>
+                        {isAdmin && (
+                            <button
+                                onClick={() => setActiveTab('catalogo')}
+                                className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${activeTab === 'catalogo' ? 'border-[#e24a27] text-[#e24a27]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                            >
+                                Categorías y Prioridades
+                            </button>
+                        )}
+                        <button
+                            onClick={() => setActiveTab('claims')}
+                            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${activeTab === 'claims' ? 'border-[#e24a27] text-[#e24a27]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                        >
+                            Token (Claims)
+                        </button>
+                    </div>
+
+                    {activeTab === 'catalogo' && isAdmin ? (
+                        <CatalogoManager />
+                    ) : activeTab === 'claims' ? (
                         <ClaimsViewer />
-                    </div> */}
+                    ) : (
+                        <TicketsManager />
+                    )}
                 </main>
             </AuthenticatedTemplate>
 
