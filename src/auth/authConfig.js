@@ -1,7 +1,7 @@
 export const msalConfig = {
     auth: {
-        clientId: "fdc7e232-5931-4ca2-870e-4fa49ff4ac1c",
-        authority: "https://login.microsoftonline.com/d3701f96-7ab6-4c44-82b0-f6925953f544",
+        clientId: "978232ea-0c51-4b2e-a1ab-72892a6a693d",
+        authority: "https://login.microsoftonline.com/f835c75a-03d1-4c3e-a56b-9250587659ea/v2.0",
         redirectUri: "http://localhost:5173",
     },
     cache: {

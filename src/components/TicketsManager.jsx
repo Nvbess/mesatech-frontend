@@ -4,7 +4,7 @@ import { useMsal } from '@azure/msal-react';
 export const TicketsManager = () => {
     const { accounts } = useMsal();
     const roles = accounts[0]?.idTokenClaims?.roles || [];
-    const isOperatorOrAdmin = roles.includes('ROLE_OPERADOR') || roles.includes('ROLE_ADMINISTRADOR');
+    const isOperatorOrAdmin = roles.includes('OPERADOR') || roles.includes('ADMINISTRADOR');
 
     const [showForm, setShowForm] = useState(false);
     

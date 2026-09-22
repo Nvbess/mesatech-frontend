@@ -21,13 +21,13 @@ export const Navbar = () => {
     let roleDisplay = "Sin rol asignado";
     let roleColor = "text-slate-400";
     
-    if (roles.includes('ROLE_ADMINISTRADOR')) {
+    if (roles.includes('ADMINISTRADOR')) {
         roleDisplay = "Administrador";
         roleColor = "text-orange-400 font-bold tracking-wide";
-    } else if (roles.includes('ROLE_OPERADOR')) {
+    } else if (roles.includes('OPERADOR')) {
         roleDisplay = "Operador de Soporte";
         roleColor = "text-blue-400 font-bold tracking-wide";
-    } else if (roles.includes('ROLE_CLIENTE')) {
+    } else if (roles.includes('CLIENTE')) {
         roleDisplay = "Cliente";
         roleColor = "text-emerald-400 font-bold tracking-wide";
     }

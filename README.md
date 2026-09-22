@@ -50,7 +50,7 @@ sequenceDiagram
 | Componente | Archivo Fuente | Estado | Descripción / Cobertura Funcional |
 | :--- | :--- | :---: | :--- |
 | **Autenticación MSAL** | `src/auth/authConfig.js`<br>`src/main.jsx` | ✅ **Listo** | Inicialización del cliente `PublicClientApplication`, configuración del tenant de Azure AD, persistencia en `sessionStorage` y plantillas condicionales (`AuthenticatedTemplate` / `UnauthenticatedTemplate`). |
-| **Vistas por Rol** | `src/components/Navbar.jsx`<br>`src/components/TicketsManager.jsx` | ✅ **Listo** | Segmentación dinámica de la interfaz basada en el claim `roles` del JWT (`ROLE_ADMINISTRADOR`, `ROLE_OPERADOR`, `ROLE_CLIENTE`). Cambia títulos, accesos y columnas visibles. |
+| **Vistas por Rol** | `src/components/Navbar.jsx`<br>`src/components/TicketsManager.jsx` | ✅ **Listo** | Segmentación dinámica de la interfaz basada en el claim `roles` del JWT (`ADMINISTRADOR`, `OPERADOR`, `CLIENTE`). Cambia títulos, accesos y columnas visibles. |
 | **Interceptor de Axios** | `src/services/api.js` | ✅ **Listo** | Instancia centralizada de cliente HTTP que obtiene de forma silenciosa el token fresco (`acquireTokenSilent`) e inyecta la cabecera `Authorization: Bearer <token>`. |
 | **Gestión de Requerimientos** | `src/components/TicketsManager.jsx` | ✅ **Listo** | Bandeja de tickets con soporte para estados (`CREADA`, `ASIGNADA`, `EN_PROCESO`, `RESUELTA`, `CERRADA`), badges semánticos y formulario de alta de incidencias. |
 | **Inspección de Claims (Auditoría)** | `src/components/ClaimsViewer.jsx` | ✅ **Listo** | Componente técnico para visualizar los claims decodificados en vivo (`name`, `preferred_username`, `oid`, `roles`) durante demostraciones y pruebas de integración. |
