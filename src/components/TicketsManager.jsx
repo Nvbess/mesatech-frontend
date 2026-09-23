@@ -1,14 +1,17 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useMsal } from '@azure/msal-react';
 import { createApiClient } from '../services/api';
+import { TicketDetalleModal } from './TicketDetalleModal';
 
 export const TicketsManager = () => {
     const { instance, accounts } = useMsal();
     const account = accounts[0];
     const roles = account?.idTokenClaims?.roles || [];
     const isOperatorOrAdmin = roles.includes('OPERADOR') || roles.includes('ADMINISTRADOR');
+    const api = account ? createApiClient(instance, account) : null;
 
     const [showForm, setShowForm] = useState(false);
+    const [selectedTicketId, setSelectedTicketId] = useState(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState(null);
@@ -201,7 +204,10 @@ export const TicketsManager = () => {
                                     )}
                                     <td className="px-4 py-4">{getStatusBadge(ticket.estado)}</td>
                                     <td className="px-4 py-4">
-                                        <button className="text-blue-600 hover:text-blue-800 font-semibold text-xs bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-md transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                                        <button
+                                            onClick={() => setSelectedTicketId(ticket.id)}
+                                            className="text-blue-600 hover:text-blue-800 font-semibold text-xs bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-md transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                        >
                                             {isOperatorOrAdmin ? "Gestionar" : "Ver"}
                                         </button>
                                     </td>
@@ -211,6 +217,18 @@ export const TicketsManager = () => {
                     </table>
                 )}
             </div>
+
+            {selectedTicketId && api && (
+                <TicketDetalleModal
+                    ticketId={selectedTicketId}
+                    api={api}
+                    isOperatorOrAdmin={isOperatorOrAdmin}
+                    categorias={categorias}
+                    prioridades={prioridades}
+                    onClose={() => setSelectedTicketId(null)}
+                    onEstadoCambiado={loadData}
+                />
+            )}
         </div>
     );
 };

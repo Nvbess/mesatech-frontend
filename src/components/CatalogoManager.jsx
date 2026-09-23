@@ -2,9 +2,9 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useMsal } from '@azure/msal-react';
 import { createApiClient } from '../services/api';
 
-const emptyForm = { nombre: "" };
+const CatalogoSection = ({ title, resourcePath, api, hasNivel = false }) => {
+    const emptyForm = hasNivel ? { nombre: "", nivel: "" } : { nombre: "" };
 
-const CatalogoSection = ({ title, resourcePath, api }) => {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -31,12 +31,13 @@ const CatalogoSection = ({ title, resourcePath, api }) => {
     }, [load]);
 
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        const { name, value } = e.target;
+        setFormData({ ...formData, [name]: name === 'nivel' ? parseInt(value, 10) : value });
     };
 
     const startEdit = (item) => {
         setEditingId(item.id);
-        setFormData({ nombre: item.nombre });
+        setFormData(hasNivel ? { nombre: item.nombre, nivel: item.nivel } : { nombre: item.nombre });
     };
 
     const cancelEdit = () => {
@@ -48,11 +49,12 @@ const CatalogoSection = ({ title, resourcePath, api }) => {
         e.preventDefault();
         setSubmitting(true);
         setError(null);
+        const payload = { ...formData, activo: true };
         try {
             if (editingId) {
-                await api.put(`${resourcePath}/${editingId}`, formData);
+                await api.put(`${resourcePath}/${editingId}`, payload);
             } else {
-                await api.post(resourcePath, formData);
+                await api.post(resourcePath, payload);
             }
             setFormData(emptyForm);
             setEditingId(null);
@@ -102,6 +104,21 @@ const CatalogoSection = ({ title, resourcePath, api }) => {
                         placeholder="Ej. Hardware"
                     />
                 </div>
+                {hasNivel && (
+                    <div className="w-32">
+                        <label className="block text-sm font-semibold text-slate-700 mb-2">Nivel</label>
+                        <input
+                            type="number"
+                            name="nivel"
+                            value={formData.nivel}
+                            onChange={handleChange}
+                            required
+                            min="1"
+                            className="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                            placeholder="Ej. 1"
+                        />
+                    </div>
+                )}
                 <button
                     type="submit"
                     disabled={submitting}
@@ -131,6 +148,7 @@ const CatalogoSection = ({ title, resourcePath, api }) => {
                             <tr>
                                 <th className="px-4 py-3 border-b border-slate-100">ID</th>
                                 <th className="px-4 py-3 border-b border-slate-100">Nombre</th>
+                                {hasNivel && <th className="px-4 py-3 border-b border-slate-100">Nivel</th>}
                                 <th className="px-4 py-3 border-b border-slate-100">Acciones</th>
                             </tr>
                         </thead>
@@ -139,6 +157,7 @@ const CatalogoSection = ({ title, resourcePath, api }) => {
                                 <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
                                     <td className="px-4 py-3 font-mono text-xs text-slate-500">{item.id}</td>
                                     <td className="px-4 py-3 font-semibold text-slate-800">{item.nombre}</td>
+                                    {hasNivel && <td className="px-4 py-3 text-slate-600">{item.nivel}</td>}
                                     <td className="px-4 py-3 flex gap-2">
                                         <button
                                             onClick={() => startEdit(item)}
@@ -175,7 +194,7 @@ export const CatalogoManager = () => {
     return (
         <div className="space-y-8">
             <CatalogoSection title="Categorías" resourcePath="/v1/catalogo/categorias" api={api} />
-            <CatalogoSection title="Prioridades" resourcePath="/v1/catalogo/prioridades" api={api} />
+            <CatalogoSection title="Prioridades" resourcePath="/v1/catalogo/prioridades" api={api} hasNivel />
         </div>
     );
 };

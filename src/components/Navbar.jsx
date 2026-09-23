@@ -17,7 +17,6 @@ export const Navbar = () => {
     const userName = account.name || "Usuario";
     const roles = account.idTokenClaims?.roles || [];
     
-    // Mapeo dinámico de roles para la interfaz
     let roleDisplay = "Sin rol asignado";
     let roleColor = "text-slate-400";
     
