@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useMsal } from '@azure/msal-react';
 import { createApiClient } from '../services/api';
+import { obtenerMensajeError } from '../services/errores';
 
 const CatalogoSection = ({ title, resourcePath, api, hasNivel = false }) => {
     const emptyForm = hasNivel ? { nombre: "", nivel: "" } : { nombre: "" };
@@ -20,7 +21,7 @@ const CatalogoSection = ({ title, resourcePath, api, hasNivel = false }) => {
             setItems(res.data);
         } catch (err) {
             console.error(`Error al cargar ${resourcePath}:`, err);
-            setError("No se pudo cargar la lista.");
+            setError(obtenerMensajeError(err, "No se pudo cargar la lista."));
         } finally {
             setLoading(false);
         }
@@ -61,7 +62,7 @@ const CatalogoSection = ({ title, resourcePath, api, hasNivel = false }) => {
             await load();
         } catch (err) {
             console.error(`Error al guardar en ${resourcePath}:`, err);
-            setError("No se pudo guardar. Verifica los datos e intenta nuevamente.");
+            setError(obtenerMensajeError(err, "No se pudo guardar. Verifica los datos e intenta nuevamente."));
         } finally {
             setSubmitting(false);
         }
@@ -75,7 +76,7 @@ const CatalogoSection = ({ title, resourcePath, api, hasNivel = false }) => {
             await load();
         } catch (err) {
             console.error(`Error al eliminar en ${resourcePath}:`, err);
-            setError("No se pudo eliminar el elemento.");
+            setError(obtenerMensajeError(err, "No se pudo eliminar el elemento."));
         }
     };
 

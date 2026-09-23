@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { obtenerMensajeError } from '../services/errores';
 
 const ESTADOS = ["CREADA", "ASIGNADA", "EN_PROCESO", "RESUELTA", "CERRADA", "CANCELADA"];
 const ESTADOS_TERMINALES = ["CERRADA", "CANCELADA"];
@@ -35,7 +36,7 @@ export const TicketDetalleModal = ({ ticketId, api, isOperatorOrAdmin, categoria
             setHistorial(res.data.historial || []);
         } catch (err) {
             console.error("Error al cargar el detalle de la solicitud:", err);
-            setError("No se pudo cargar el detalle de esta solicitud.");
+            setError(obtenerMensajeError(err, "No se pudo cargar el detalle de esta solicitud."));
         } finally {
             setLoading(false);
         }
@@ -57,8 +58,7 @@ export const TicketDetalleModal = ({ ticketId, api, isOperatorOrAdmin, categoria
             onEstadoCambiado?.();
         } catch (err) {
             console.error("Error al cambiar el estado de la solicitud:", err);
-            const mensaje = err.response?.data?.message || "No se pudo cambiar el estado. Verifica que la transición sea válida.";
-            setCambioError(mensaje);
+            setCambioError(obtenerMensajeError(err, "No se pudo cambiar el estado. Verifica que la transición sea válida."));
         } finally {
             setCambiando(false);
         }

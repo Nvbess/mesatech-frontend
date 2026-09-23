@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useMsal } from '@azure/msal-react';
 import { createApiClient } from '../services/api';
+import { obtenerMensajeError } from '../services/errores';
 import { TicketDetalleModal } from './TicketDetalleModal';
 
 export const TicketsManager = () => {
@@ -48,7 +49,7 @@ export const TicketsManager = () => {
             }));
         } catch (err) {
             console.error("Error al cargar datos de MesaTech Cloud:", err);
-            setError("No se pudo conectar con el backend de MesaTech Cloud.");
+            setError(obtenerMensajeError(err, "No se pudieron cargar las solicitudes."));
         } finally {
             setLoading(false);
         }
@@ -75,7 +76,7 @@ export const TicketsManager = () => {
             await loadData();
         } catch (err) {
             console.error("Error al crear la solicitud:", err);
-            setError("No se pudo enviar la solicitud. Intenta nuevamente.");
+            setError(obtenerMensajeError(err, "No se pudo enviar la solicitud. Intenta nuevamente."));
         } finally {
             setSubmitting(false);
         }
