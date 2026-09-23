@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useMsal } from '@azure/msal-react';
+import { useAccessToken } from '../auth/AccessTokenContext';
 import { createApiClient } from '../services/api';
 import { obtenerMensajeError } from '../services/errores';
 import { TicketDetalleModal } from './TicketDetalleModal';
@@ -7,7 +8,7 @@ import { TicketDetalleModal } from './TicketDetalleModal';
 export const TicketsManager = () => {
     const { instance, accounts } = useMsal();
     const account = accounts[0];
-    const roles = account?.idTokenClaims?.roles || [];
+    const { roles } = useAccessToken();
     const isOperatorOrAdmin = roles.includes('OPERADOR') || roles.includes('ADMINISTRADOR');
     const api = account ? createApiClient(instance, account) : null;
 

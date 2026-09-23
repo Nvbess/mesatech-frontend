@@ -1,9 +1,11 @@
 import React from 'react';
 import { useMsal, AuthenticatedTemplate, UnauthenticatedTemplate } from '@azure/msal-react';
 import { loginRequest } from '../auth/authConfig';
+import { useAccessToken } from '../auth/AccessTokenContext';
 
 export const Navbar = () => {
     const { instance, accounts } = useMsal();
+    const { roles } = useAccessToken();
 
     const handleLogin = () => {
         instance.loginRedirect(loginRequest).catch(e => console.error(e));
@@ -15,7 +17,6 @@ export const Navbar = () => {
 
     const account = accounts[0] || {};
     const userName = account.name || "Usuario";
-    const roles = account.idTokenClaims?.roles || [];
     
     let roleDisplay = "Sin rol asignado";
     let roleColor = "text-slate-400";
