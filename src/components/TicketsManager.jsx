@@ -34,18 +34,19 @@ export const TicketsManager = () => {
         try {
             const solicitudesUrl = isOperatorOrAdmin ? '/v1/solicitudes' : '/v1/solicitudes/mias';
             const [categoriasRes, prioridadesRes, solicitudesRes] = await Promise.all([
-                api.get('/v1/catalogo/categorias'),
+                api.get('/v1/solicitudes/categorias'),
                 api.get('/v1/catalogo/prioridades'),
                 api.get(solicitudesUrl)
             ]);
 
-            setCategorias(categoriasRes.data);
+            const categoriasLocales = categoriasRes.data.map(c => ({ id: c.categoriaId, nombre: c.nombre }));
+            setCategorias(categoriasLocales);
             setPrioridades(prioridadesRes.data);
             setTickets(solicitudesRes.data);
 
             setFormData((prev) => ({
                 ...prev,
-                categoriaId: prev.categoriaId || categoriasRes.data[0]?.id || "",
+                categoriaId: prev.categoriaId || categoriasLocales[0]?.id || "",
                 prioridadId: prev.prioridadId || prioridadesRes.data[0]?.id || ""
             }));
         } catch (err) {
@@ -77,7 +78,7 @@ export const TicketsManager = () => {
             await loadData();
         } catch (err) {
             console.error("Error al crear la solicitud:", err);
-            setError(obtenerMensajeError(err, "No se pudo enviar la solicitud. Intenta nuevamente."));
+            setError(err.response?.data?.mensaje || "No se pudo enviar la solicitud. Intenta nuevamente.");
         } finally {
             setSubmitting(false);
         }
@@ -143,10 +144,18 @@ export const TicketsManager = () => {
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Categoría</label>
-                                <select name="categoriaId" value={formData.categoriaId} onChange={handleInputChange} className="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all cursor-pointer">
+                                <label className="flex items-center justify-between text-sm font-semibold text-slate-700 mb-2">
+                                    Categoría
+                                    <button type="button" onClick={loadData} className="text-xs font-semibold text-blue-600 hover:text-blue-800">
+                                        Actualizar
+                                    </button>
+                                </label>
+                                <select name="categoriaId" value={formData.categoriaId} onChange={handleInputChange} required className="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all cursor-pointer">
                                     {categorias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                                 </select>
+                                {categorias.length === 0 && (
+                                    <p className="text-xs text-amber-700 mt-1">Aún no hay categorías sincronizadas desde Catálogo.</p>
+                                )}
                             </div>
                             <div>
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Prioridad</label>

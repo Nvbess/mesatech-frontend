@@ -4,10 +4,11 @@ import { useAccessToken } from '../auth/AccessTokenContext';
 import { createApiClient } from '../services/api';
 import { obtenerMensajeError } from '../services/errores';
 
-const CatalogoSection = ({ title, resourcePath, api, hasNivel = false }) => {
+const CatalogoSection = ({ title, resourcePath, api, hasNivel = false, syncPath = null }) => {
     const emptyForm = hasNivel ? { nombre: "", nivel: "" } : { nombre: "" };
 
     const [items, setItems] = useState([]);
+    const [sincronizados, setSincronizados] = useState(new Set());
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [formData, setFormData] = useState(emptyForm);
@@ -20,13 +21,17 @@ const CatalogoSection = ({ title, resourcePath, api, hasNivel = false }) => {
         try {
             const res = await api.get(resourcePath);
             setItems(res.data);
+            if (syncPath) {
+                const sync = await api.get(syncPath);
+                setSincronizados(new Set(sync.data.map(c => c.categoriaId)));
+            }
         } catch (err) {
             console.error(`Error al cargar ${resourcePath}:`, err);
             setError(obtenerMensajeError(err, "No se pudo cargar la lista."));
         } finally {
             setLoading(false);
         }
-    }, [api, resourcePath]);
+    }, [api, resourcePath, syncPath]);
 
     useEffect(() => {
         load();
@@ -63,7 +68,13 @@ const CatalogoSection = ({ title, resourcePath, api, hasNivel = false }) => {
             await load();
         } catch (err) {
             console.error(`Error al guardar en ${resourcePath}:`, err);
-            setError(obtenerMensajeError(err, "No se pudo guardar. Verifica los datos e intenta nuevamente."));
+            if (err.response?.status === 502) {
+                setError(err.response.data?.mensaje || "La categoría se guardó, pero no se pudo publicar el evento.");
+                setFormData(emptyForm);
+                await load();
+            } else {
+                setError("No se pudo guardar. Verifica los datos e intenta nuevamente.");
+            }
         } finally {
             setSubmitting(false);
         }
@@ -151,6 +162,7 @@ const CatalogoSection = ({ title, resourcePath, api, hasNivel = false }) => {
                                 <th className="px-4 py-3 border-b border-slate-100">ID</th>
                                 <th className="px-4 py-3 border-b border-slate-100">Nombre</th>
                                 {hasNivel && <th className="px-4 py-3 border-b border-slate-100">Nivel</th>}
+                                {syncPath && <th className="px-4 py-3 border-b border-slate-100">En Solicitudes</th>}
                                 <th className="px-4 py-3 border-b border-slate-100">Acciones</th>
                             </tr>
                         </thead>
@@ -160,6 +172,13 @@ const CatalogoSection = ({ title, resourcePath, api, hasNivel = false }) => {
                                     <td className="px-4 py-3 font-mono text-xs text-slate-500">{item.id}</td>
                                     <td className="px-4 py-3 font-semibold text-slate-800">{item.nombre}</td>
                                     {hasNivel && <td className="px-4 py-3 text-slate-600">{item.nivel}</td>}
+                                    {syncPath && (
+                                        <td className="px-4 py-3">
+                                            {sincronizados.has(item.id)
+                                                ? <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">Disponible</span>
+                                                : <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-full">Pendiente</span>}
+                                        </td>
+                                    )}
                                     <td className="px-4 py-3 flex gap-2">
                                         <button
                                             onClick={() => startEdit(item)}
@@ -195,7 +214,7 @@ export const CatalogoManager = () => {
 
     return (
         <div className="space-y-8">
-            <CatalogoSection title="Categorías" resourcePath="/v1/catalogo/categorias" api={api} />
+            <CatalogoSection title="Categorías" resourcePath="/v1/catalogo/categorias" api={api} syncPath="/v1/solicitudes/categorias" />
             <CatalogoSection title="Prioridades" resourcePath="/v1/catalogo/prioridades" api={api} hasNivel />
         </div>
     );

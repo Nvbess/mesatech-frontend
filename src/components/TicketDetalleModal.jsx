@@ -58,7 +58,8 @@ export const TicketDetalleModal = ({ ticketId, api, isOperatorOrAdmin, categoria
             onEstadoCambiado?.();
         } catch (err) {
             console.error("Error al cambiar el estado de la solicitud:", err);
-            setCambioError(obtenerMensajeError(err, "No se pudo cambiar el estado. Verifica que la transición sea válida."));
+            const mensaje = err.response?.data?.mensaje || "No se pudo cambiar el estado. Verifica que la transición sea válida.";
+            setCambioError(mensaje);
         } finally {
             setCambiando(false);
         }
