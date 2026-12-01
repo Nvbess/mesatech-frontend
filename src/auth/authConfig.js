@@ -4,7 +4,8 @@ export const msalConfig = {
     auth: {
         clientId: import.meta.env.VITE_ENTRA_SPA_CLIENT_ID,
         authority: "https://login.microsoftonline.com/f835c75a-03d1-4c3e-a56b-9250587659ea/v2.0",
-        redirectUri: "http://localhost:5173",
+        redirectUri: window.location.origin,
+        postLogoutRedirectUri: window.location.origin,
     },
     cache: {
         cacheLocation: "sessionStorage",
