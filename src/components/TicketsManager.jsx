@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useMsal } from '@azure/msal-react';
 import { useAccessToken } from '../auth/AccessTokenContext';
 import { createApiClient } from '../services/api';
@@ -10,7 +10,7 @@ export const TicketsManager = () => {
     const account = accounts[0];
     const { roles } = useAccessToken();
     const isOperatorOrAdmin = roles.includes('OPERADOR') || roles.includes('ADMINISTRADOR');
-    const api = account ? createApiClient(instance, account) : null;
+    const api = useMemo(() => (account ? createApiClient(instance, account) : null), [instance, account]);
 
     const [showForm, setShowForm] = useState(false);
     const [selectedTicketId, setSelectedTicketId] = useState(null);
